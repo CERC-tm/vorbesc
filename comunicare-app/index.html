@@ -67,12 +67,16 @@ header h1{font-size:18px;margin:0;white-space:nowrap;overflow:hidden;text-overfl
 .big{width:160px;border:5px solid var(--line);border-radius:20px;padding:8px;background:#fff}
 .big .w{text-align:center;font-weight:800;font-size:20px;margin-top:4px;line-height:1.1;overflow-wrap:break-word}
 #showText{font-size:clamp(17px,min(5vw,6.5vh),32px);font-weight:800;text-align:center}
-#showSpeak{flex:none;margin-bottom:auto;width:88px;height:88px;border-radius:50%;border:0;background:var(--accent);color:#fff;font-size:44px;box-shadow:0 4px 14px rgba(0,0,0,.2)}
+#show{--sp:clamp(140px,36vmin,200px)}
+#showSpeak{flex:none;margin:22px 0 auto;width:var(--sp);height:var(--sp);border-radius:50%;border:0;background:var(--accent);color:#fff;font-size:calc(var(--sp)*.48);box-shadow:0 4px 14px rgba(0,0,0,.2);touch-action:manipulation}
 #showSpeak:disabled{opacity:.35}
-#show.tight{padding-bottom:calc(110px + env(safe-area-inset-bottom))}
-@media (orientation:landscape){#show.tight #showText{padding-right:110px;padding-left:110px}}
-#show.tight #showSpeak{position:fixed;right:14px;bottom:calc(12px + env(safe-area-inset-bottom));z-index:3;margin:0;border:4px solid #fff}
+#show.side{padding-right:calc(var(--sp) + 40px)}
+#show.side #showSpeak{position:fixed;right:20px;top:50%;transform:translateY(-50%);margin:0;z-index:3}
+#show.tight:not(.side){padding-bottom:calc(var(--sp) + 34px + env(safe-area-inset-bottom))}
+@media (orientation:landscape){#show.tight #showText{padding-right:calc(var(--sp) + 24px);padding-left:calc(var(--sp) + 24px)}}
+#show.tight:not(.side) #showSpeak{position:fixed;right:14px;bottom:calc(12px + env(safe-area-inset-bottom));z-index:3;margin:0;border:4px solid #fff}
 #showBack{position:fixed;z-index:2;top:max(10px,env(safe-area-inset-top));left:10px;background:#eee;color:#555;border-radius:12px;padding:10px 14px;font-size:14px}
+#showBack.kid{background:#e8f3ef;color:var(--accent);font-size:20px;font-weight:700;padding:14px 22px;border-radius:16px}
 
 /* Dialoguri pentru adult */
 dialog{border:0;border-radius:18px;padding:0;width:min(560px,96vw);max-height:92dvh;-webkit-user-select:text;user-select:text}
@@ -135,7 +139,7 @@ dialog::backdrop{background:rgba(0,0,0,.45)}
 
 <!-- Ecranul pe care copilul îl arată adultului -->
 <div id="show" class="hidden">
-  <button id="showBack" class="holdbtn" style="--hold:1s"><span class="fill" style="background:rgba(0,0,0,.15)"></span><span class="t">↩ Înapoi (adult: ține apăsat)</span></button>
+  <button id="showBack" class="holdbtn" style="--hold:1s"><span class="fill" style="background:rgba(0,0,0,.15)"></span><span class="t" id="showBackT">↩ Înapoi (adult: ține apăsat)</span></button>
   <div id="showCards"></div>
   <div id="showText"></div>
   <button id="showSpeak" aria-label="Ascultă">🔊</button>
@@ -248,7 +252,7 @@ const DEFAULT_LEVELS = [
  {n:4,on:true,name:'Propoziții cu descrieri',mode:'free',max:6,slots:[],cats:L4},
  {n:5,on:true,name:'Fraze',mode:'free',max:10,slots:[],cats:[...L4,'c_legatura','c_social']},
 ];
-const DEFAULT_SETTINGS = {title:'Comunicare prin imagini', cols:3, rate:0.9, cooldown:3, maxPlays:0, autoPlay:false, typeColors:true, level:1};
+const DEFAULT_SETTINGS = {title:'Comunicare prin imagini', cols:3, rate:0.9, cooldown:3, maxPlays:0, autoPlay:false, typeColors:true, level:1, childBack:true, boost:true};
 
 /* ---------------- Baza de date locală (IndexedDB) ---------------- */
 let db;
@@ -345,7 +349,41 @@ function unlockSound(){
   try{ if('speechSynthesis' in window && !speechSynthesis.speaking){ const u=new SpeechSynthesisUtterance(' '); u.volume=0; speechSynthesis.speak(u); } }catch(e){}
 }
 function stopSound(){ try{ if('speechSynthesis' in window) speechSynthesis.cancel(); }catch(e){} try{ player.pause(); }catch(e){} if(player._end) player._end(); }
-function playBlob(b){ return new Promise(res=>{
+/* Înregistrările se aud mai tare: ridicăm automat volumul (fără să se distorsioneze) */
+const loudCache = new WeakMap();
+function wavFrom(buf){ const ch=buf.numberOfChannels, n=buf.length, sr=buf.sampleRate, ab=new ArrayBuffer(44+n*2), v=new DataView(ab);
+  const w=(o,str)=>[...str].forEach((c,i)=>v.setUint8(o+i,c.charCodeAt(0)));
+  w(0,'RIFF'); v.setUint32(4,36+n*2,true); w(8,'WAVE'); w(12,'fmt '); v.setUint32(16,16,true); v.setUint16(20,1,true); v.setUint16(22,1,true);
+  v.setUint32(24,sr,true); v.setUint32(28,sr*2,true); v.setUint16(32,2,true); v.setUint16(34,16,true); w(36,'data'); v.setUint32(40,n*2,true);
+  const d=[...Array(ch)].map((_,c)=>buf.getChannelData(c));
+  for(let i=0;i<n;i++){ let x=0; for(let c=0;c<ch;c++) x+=d[c][i]; x/=ch; x=Math.max(-1,Math.min(1,x)); v.setInt16(44+i*2, x<0?x*0x8000:x*0x7fff, true); }
+  return new Blob([ab],{type:'audio/wav'}); }
+async function loud(b){
+  if(!S.boost || !b) return b;
+  if(loudCache.has(b)) return loudCache.get(b);
+  let out=b;
+  try{
+    const AC=window.AudioContext||window.webkitAudioContext, OAC=window.OfflineAudioContext||window.webkitOfflineAudioContext;
+    if(AC && OAC){
+      const ab=await b.arrayBuffer(); const ctx=new AC(); let buf;
+      try{ buf=await new Promise((ok,ko)=>{ const p=ctx.decodeAudioData(ab, ok, ko); if(p&&p.catch) p.catch(ko); }); } finally { try{ctx.close&&ctx.close();}catch(e){} }
+      let peak=0; for(let c=0;c<buf.numberOfChannels;c++){ const d=buf.getChannelData(c); for(let i=0;i<d.length;i++){ const a=Math.abs(d[i]); if(a>peak) peak=a; } }
+      if(peak>0.0001){
+        const gain=Math.min(8, 1.8*0.97/peak);
+        if(gain>1.15){
+          const off=new OAC(1, buf.length, buf.sampleRate); const src=off.createBufferSource(); src.buffer=buf;
+          const g=off.createGain(); g.gain.value=gain;
+          const lim=off.createDynamicsCompressor(); lim.threshold.value=-3; lim.knee.value=0; lim.ratio.value=20; lim.attack.value=0.002; lim.release.value=0.08;
+          src.connect(g); g.connect(lim); lim.connect(off.destination); src.start();
+          const r=await off.startRendering(); out=wavFrom(r);
+        }
+      }
+    }
+  }catch(e){ out=b; }
+  loudCache.set(b,out); return out;
+}
+function playBlob(b){ return loud(b).then(b2=>playRaw(b2)); }
+function playRaw(b){ return new Promise(res=>{
   if(playerUrl) URL.revokeObjectURL(playerUrl); playerUrl=URL.createObjectURL(b);
   let fin=false; const end=()=>{ if(fin) return; fin=true; player.onended=player.onerror=null; player._end=null; res(); };
   player._end=end; player.onended=end; player.onerror=end; player.src=playerUrl;
@@ -451,6 +489,8 @@ function openShow(){
   $('#showText').textContent = list.length>1 ? words.join(' ') : '';
   showRun++; speaking=false; playsLeft = S.maxPlays>0 ? S.maxPlays : Infinity;
   const sp=$('#showSpeak'); sp.disabled=false; sp.classList.remove('hidden');
+  $('#showBack').classList.toggle('kid', !!S.childBack); $('#showBackT').textContent = S.childBack ? '↩ Înapoi' : '↩ Înapoi (adult: ține apăsat)';
+  list.forEach(c=>{ if(c.audio) loud(c.audio); });
   $('#show').classList.remove('hidden'); $('#toast').classList.add('hidden'); layoutShow();
   if (S.autoPlay) doSpeak();
 }
@@ -458,10 +498,12 @@ let showRun=0;
 /* Mărimea cardurilor se potrivește ecranului (telefon mic, tabletă, ecran întors) */
 function layoutShow(){
   const show=$('#show'); if(show.classList.contains('hidden')) return; show.classList.remove('tight');
+  show.classList.toggle('side', innerWidth>innerHeight && innerHeight<560);
   const box=$('#showCards'), items=[...box.children], n=items.length; if(!n) return;
   const cs=getComputedStyle(show), padT=parseFloat(cs.paddingTop), padB=parseFloat(cs.paddingBottom);
   const W=box.clientWidth, txt=$('#showText'), textH=txt.textContent?txt.offsetHeight+14:0;
-  const H=show.clientHeight-padT-padB-88-14-textH-4;
+  const spH=show.classList.contains('side')?-22:($('#showSpeak').offsetHeight||140);
+  const H=show.clientHeight-padT-padB-spH-22-14-textH-4;
   let best=0;
   for(let per=1; per<=n; per++){ const rows=Math.ceil(n/per);
     const w=Math.min((W-(per-1)*12)/per, ((H-(rows-1)*12)/rows)/1.42); if(w>best) best=w; }
@@ -500,7 +542,7 @@ function closeShow(){
   $('#show').classList.add('hidden'); strip=[]; activeSlot=0; activeCat=null; speaking=false; render();
 }
 $('#showSpeak').addEventListener('click', doSpeak);
-holdBtn($('#showBack'), 1000, closeShow);
+holdBtn($('#showBack'), 1000, closeShow, ()=>{ if(S.childBack){ closeShow(); return true; } return false; });
 $('#showBtn').addEventListener('click', openShow);
 
 /* ---------------- Modul adult ---------------- */
@@ -726,7 +768,12 @@ function openSettings(){
       h('label',{},'De câte ori se poate asculta o dată arătată (0 = oricât)', num('maxPlays',0,10,1)),
       h('label',{class:'chk'}, h('input',{type:'checkbox',checked:d.autoPlay,onchange:e=>{d.autoPlay=e.target.checked;}}),'Se aude singur când copilul arată imaginea'),
       h('label',{},'Viteza vocii telefonului (0.5–1.3)', num('rate',0.5,1.3,0.1)),
+      h('label',{class:'chk'}, h('input',{type:'checkbox',checked:d.boost,onchange:e=>{d.boost=e.target.checked;}}),'Înregistrările voastre se aud mai tare (aplicația le ridică singură volumul)'),
+      h('div',{class:'note'},'Dacă tot se aude încet, dați volumul telefonului mai tare, cu butoanele de pe margine, în timp ce se aude sunetul. Pe iPhone, vocea telefonului nu se aude dacă telefonul e pe silențios.'),
       h('div',{class:'note'}, ('speechSynthesis' in window && roVoice()) ? '✅ Telefonul are voce în limba română.' : '⚠️ Nu am găsit o voce în limba română pe acest telefon. Înregistrați vocea voastră la carduri sau instalați limba română la „Text în vorbire” din setările telefonului.')),
+    h('fieldset',{}, h('legend',{},'Butonul ↩ Înapoi'),
+      h('label',{class:'chk'}, h('input',{type:'checkbox',checked:d.childBack,onchange:e=>{d.childBack=e.target.checked;}}),'Copilul poate apăsa singur „Înapoi”, ca să aleagă altceva'),
+      h('div',{class:'note'},'Dacă nu e bifat, doar adultul poate da înapoi, ținând butonul apăsat o secundă.')),
     h('label',{class:'chk'}, h('input',{type:'checkbox',checked:d.typeColors,onchange:e=>{d.typeColors=e.target.checked;}}),'Margini colorate după tipul cuvântului'),
     h('div',{class:'note'}, Object.values(TYPES).map(t=>h('span',{style:`display:inline-block;margin:2px 8px 2px 0;border-left:12px solid ${t.color};padding-left:6px`},t.name))),
     h('fieldset',{}, h('legend',{},'💾 Copie de siguranță'),
