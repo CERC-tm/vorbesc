@@ -243,6 +243,17 @@ const SEED = [
  {id:'c_social', name:'Răspunsuri', emoji:'💬', type:'social', cards:[
   ['da','✅'],['nu','❌'],['gata','🏁'],['pauză','✋'],['salut','👋'],['mulțumesc','🙏'],['te rog','🤲'],['mă doare','🤕']]},
 ];
+/* Poze reale (Pexels, licență liberă), pe fundal simplu, pentru obiecte și locuri. Oamenii rămân cu desen. */
+const POZE = {'apă':10965842,'lapte':12984540,'suc':6412586,'pâine':8599600,'măr':7333124,'banană':27867104,'biscuit':8081573,
+ 'struguri':8789775,'căpșuni':1350964,'ou':6332991,'brânză':4187779,'paste':8697516,'supă':7656556,'pizza':5848276,'înghețată':38987559,
+ 'minge':27467753,'mașinuță':10215981,'baloane de săpun':32141249,'puzzle':8385736,'carte':4887082,'ursuleț':10581600,
+ 'afară':39863271,'baie':5502247,'pat':40490032,'toaletă':7545637,'tabletă':8533360,'muzică':7772548,'desen':8014295,
+ 'mașină':4935644,'săpun':6690197,'pantofi':8079829,'haine':8532616};
+const POZE_INTREG = ['puzzle'];
+function pozaPentru(catId, label){
+  const id = ['c_mancare','c_jucarii','c_locuri'].includes(catId) && POZE[label]; if (!id) return '';
+  return `https://images.pexels.com/photos/${id}/pexels-photo-${id}.jpeg?auto=compress&cs=tinysrgb&w=400`+(POZE_INTREG.includes(label)?'':'&h=400&fit=crop');
+}
 const L_NOUNS = ['c_mancare','c_jucarii','c_locuri'];
 const L4 = ['c_oameni','c_pronume','c_actiuni',...L_NOUNS,'c_culori','c_forme','c_marimi','c_caract','c_gusturi','c_emotii'];
 const DEFAULT_LEVELS = [
@@ -276,7 +287,7 @@ let editMode=false, activeCat=null, strip=[], activeSlot=0;
 async function seed(){
   const cs=[], ks=[];
   SEED.forEach((c,i)=>{ cs.push({id:c.id,name:c.name,emoji:c.emoji,type:c.type,order:i});
-    c.cards.forEach((k,j)=>ks.push({id:uid()+j,catId:c.id,label:k[0],emoji:k[1]||'',forms:k[2]?k[2].split(','):null,person:k[3]||(c.type==='subiect'?'el':null),speak:'',img:null,imgUrl:'',audio:null,hidden:false,order:j})); });
+    c.cards.forEach((k,j)=>ks.push({id:uid()+j,catId:c.id,label:k[0],emoji:k[1]||'',forms:k[2]?k[2].split(','):null,person:k[3]||(c.type==='subiect'?'el':null),speak:'',img:null,imgUrl:pozaPentru(c.id,k[0]),audio:null,hidden:false,order:j})); });
   await putMany('cats',cs); await putMany('cards',ks);
   await setMeta('levels', structuredClone(DEFAULT_LEVELS));
   await setMeta('settings', {...DEFAULT_SETTINGS});
@@ -288,6 +299,18 @@ async function load(){
   levels = (await getMeta('levels')) || structuredClone(DEFAULT_LEVELS);
   cats = (await getAll('cats')).sort((a,b)=>a.order-b.order);
   cards = await getAll('cards');
+  // O singură dată, pentru cine avea deja aplicația: pune pozele reale pe cardurile de început care nu au poză proprie.
+  if (!(await getMeta('poze-reale-1'))) {
+    const schimbate = [];
+    for (const c of cards) if (!c.img && !c.imgUrl) { const u = pozaPentru(c.catId, c.label); if (u) { c.imgUrl = u; schimbate.push(c); } }
+    if (schimbate.length) await putMany('cards', schimbate);
+    await setMeta('poze-reale-1', true);
+  }
+  // Dacă o poză de început a fost înlocuită între timp cu una mai bună, cardul primește poza nouă.
+  const inlocuite = [];
+  for (const c of cards) if (!c.img && c.imgUrl && c.imgUrl.startsWith('https://images.pexels.com/')) {
+    const u = pozaPentru(c.catId, c.label); if (u && u !== c.imgUrl) { c.imgUrl = u; inlocuite.push(c); } }
+  if (inlocuite.length) await putMany('cards', inlocuite);
 }
 const saveSettings = () => setMeta('settings', S);
 const saveLevels = () => setMeta('levels', levels);
@@ -302,7 +325,8 @@ function blobUrl(key, blob){ const c=urlCache.get(key); if(c && c.blob===blob) r
 function picEl(card, word){
   const p = h('div',{class:'pic'});
   if (card.img) p.append(h('img',{src:blobUrl(card.id,card.img),alt:''}));
-  else if (card.imgUrl) p.append(h('img',{src:card.imgUrl,alt:''}));
+  else if (card.imgUrl) p.append(h('img',{src:card.imgUrl,alt:'',onerror:e=>{ // fără internet și fără copie: rămâne desenul
+      if (card.emoji) e.target.replaceWith(h('span',{class:'emo'},card.emoji)); else e.target.remove(); }}));
   else if (card.emoji) p.append(h('span',{class:'emo'},card.emoji));
   else { const w = word||card.label; p.append(h('span',{class:'txt',style:`font-size:22px;font-size:${Math.min(34,150/wl(w))}cqw;color:${TYPES[typeOf(card)]?.color||'#333'}`},w)); }
   return p;
@@ -783,7 +807,7 @@ function openSettings(){
       h('div',{class:'note'},'Android (Chrome): meniul ⋮ → „Adaugă pe ecranul de pornire” / „Instalează aplicația”. iPhone (Safari): butonul Partajează → „Adaugă pe ecranul principal”. Instalați aplicația ÎNAINTE de a adăuga poze: pe iPhone, aplicația instalată are cardurile ei separate de Safari. După instalare merge și fără internet.')),
     h('div',{class:'note'},'Pictogramele căutate în aplicație: Sergio Palao, ARASAAC (Guvernul Aragonului), CC BY-NC-SA. Emoji: desenate de telefonul fiecăruia.'),
     h('div',{class:'actions'},
-      h('button',{class:'dan',onclick:async()=>{ if(!confirm('Ștergi TOT (poze, voci, carduri) și pornești cu cardurile de început?')) return; await clearAll(); await load(); closeDlg(); exitEdit(); toast('Am pornit de la început.'); }},'Pornește de la zero'),
+      h('button',{class:'dan',onclick:async()=>{ if(!confirm('Ștergi TOT (poze, voci, carduri) și pornești cu cardurile de început?')) return; await clearAll(); await load(); salveazaPozele(); closeDlg(); exitEdit(); toast('Am pornit de la început.'); }},'Pornește de la zero'),
       h('button',{onclick:closeDlg},'Renunță'),
       h('button',{class:'pri',onclick:async()=>{ d.title=d.title.trim()||DEFAULT_SETTINGS.title; S={...S,...d}; await saveSettings(); closeDlg(); render(); toast('Salvat.'); }},'Salvează')));
 }
@@ -807,12 +831,25 @@ async function importBackup(file){
     const ks=[]; for (const c of j.cards) ks.push({...c, img:await toBlob(c.img), audio:await toBlob(c.audio)});
     await clearAll(); await putMany('cats', j.cats||[]); await putMany('cards', ks);
     await setMeta('levels', j.levels||structuredClone(DEFAULT_LEVELS)); await setMeta('settings', {...DEFAULT_SETTINGS,...(j.settings||{})});
-    await load(); closeDlg(); activeCat=null; render(); toast('Copia a fost încărcată.');
+    await load(); salveazaPozele(); closeDlg(); activeCat=null; render(); toast('Copia a fost încărcată.');
   }catch(e){ toast('Fișierul nu este o copie validă.'); }
 }
 
+/* Ia toate pozele reale în telefon deodată, ca să se vadă și fără internet, fără să fie deschisă fiecare categorie. */
+async function salveazaPozele(){
+  if (!('caches' in window) || !navigator.onLine) return;
+  try {
+    const c = await caches.open('poze');
+    const urls = [...new Set(cards.map(k=>k.imgUrl).filter(u=>u && u.startsWith('https://images.pexels.com/')))];
+    for (const u of urls) {
+      if (await c.match(u)) continue;
+      try { const r = await fetch(u, {mode:'no-cors'}); if (r.ok || r.type === 'opaque') await c.put(u, r); } catch(e) {}
+    }
+  } catch(e) {}
+}
+
 /* ---------------- Pornire ---------------- */
-load().then(render).catch(e=>{ document.body.innerHTML='<p style="padding:20px">Aplicația nu poate salva date în acest browser (poate e în modul privat). Deschide-o într-o fereastră normală.</p>'; });
+load().then(()=>{ render(); setTimeout(salveazaPozele, 1500); }).catch(e=>{ document.body.innerHTML='<p style="padding:20px">Aplicația nu poate salva date în acest browser (poate e în modul privat). Deschide-o într-o fereastră normală.</p>'; });
 if ('serviceWorker' in navigator && window.isSecureContext && location.protocol.startsWith('http')) navigator.serviceWorker.register('sw.js').catch(()=>{});
 </script>
 </body>
