@@ -4,10 +4,11 @@
 <link rel="manifest" href="manifest.json"><link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="icon-192.png"><meta name="theme-color" content="#FDFBF2"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Petru Volumetru">
 <style>
 *{box-sizing:border-box}
-html,body{margin:0;height:100%;background:#FDFBF2;font-family:Inter,system-ui,sans-serif;color:#2b2540;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;min-height:100%;background:#FDFBF2;font-family:Inter,system-ui,sans-serif;color:#2b2540;-webkit-tap-highlight-color:transparent}
 body{display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:100%;padding:max(12px,env(safe-area-inset-top)) 16px max(12px,env(safe-area-inset-bottom))}
 .wrap{display:flex;flex-direction:column;align-items:center;gap:2.2vh;width:100%;max-width:520px;flex:1;justify-content:center}
 .petru{position:relative;display:flex;flex-direction:column;align-items:center;--h:min(50vh,520px,calc((100vh - 370px)/1.2))}
+@supports (height:100dvh){.petru{--h:min(50dvh,520px,calc((100dvh - 390px)/1.2))}}
 .light{background:#2f2a3a;border-radius:9999px;padding:calc(var(--h)*.037);display:flex;flex-direction:column;gap:calc(var(--h)*.031);height:var(--h);aspect-ratio:1/2.85;position:relative;z-index:1}
 .hat{width:calc(var(--h)*.42);margin-bottom:calc(var(--h)*-.012);position:relative;z-index:2}
 .legs{width:calc(var(--h)*.42);margin-top:calc(var(--h)*-.01)}
@@ -59,8 +60,8 @@ input[type=range]{width:100%;accent-color:#7b3fa0;height:32px}
 <div class="panel" id="panel">
  <h2>Setări pentru adult</h2>
  <div class="meter" id="meter"><div class="needle" id="needle"></div></div>
- <div class="row"><label for="s1">De unde începe galbenul</label><input type="range" id="s1" min="10" max="85" value="70"></div>
- <div class="row"><label for="s2">De unde începe roșul</label><input type="range" id="s2" min="20" max="95" value="82"></div>
+ <div class="row"><label for="s1">De unde începe galbenul</label><input type="range" id="s1" min="10" max="92" value="84"></div>
+ <div class="row"><label for="s2">De unde începe roșul</label><input type="range" id="s2" min="20" max="98" value="93"></div>
  <div class="row" style="flex-direction:row;align-items:center;gap:12px"><input type="checkbox" id="snd" style="width:26px;height:26px;accent-color:#7b3fa0"><label for="snd">Sunet blând când vocea ajunge sau rămâne pe verde</label></div>
  <button class="btn l" id="cal">Ascultă vocea normală (3 secunde)</button>
  <div class="small" id="calmsg">Vorbiți pe tonul obișnuit în timp ce ascultă. Galbenul și roșul se potrivesc singure.</div>
@@ -69,7 +70,7 @@ input[type=range]{width:100%;accent-color:#7b3fa0;height:32px}
 <script>
 const $=id=>document.getElementById(id);
 const LABELS=['Perfect!','Puțin mai încet','Prea tare'],COL=['#1f8a5a','#a87a00','#c23440'];
-let st={y:70,r:82,snd:true,v:2};try{const s=JSON.parse(localStorage.getItem('semafor')||'null');if(s&&s.v===2&&s.y&&s.r){st=Object.assign(st,s)}else if(s&&typeof s.snd==='boolean'){st.snd=s.snd}}catch(e){}
+let st={y:84,r:93,snd:true,v:3};try{const s=JSON.parse(localStorage.getItem('semafor')||'null');if(s&&s.v===3&&s.y&&s.r){st=Object.assign(st,s)}else if(s&&typeof s.snd==='boolean'){st.snd=s.snd}}catch(e){}
 $('s1').value=st.y;$('s2').value=st.r;$('snd').checked=st.snd!==false;
 const save=()=>{try{localStorage.setItem('semafor',JSON.stringify(st))}catch(e){}};
 let pending=0,AC=null,mute=0,lastChime=-1e9,greenSince=0;
@@ -102,12 +103,12 @@ async function start(){try{const stream=await navigator.mediaDevices.getUserMedi
 $('start').onclick=start;
 document.addEventListener('visibilitychange',async()=>{if(running&&document.visibilityState==='visible'){try{wake=await navigator.wakeLock.request('screen')}catch(e){}}});
 $('gear').onclick=()=>$('panel').classList.add('on');$('close').onclick=()=>$('panel').classList.remove('on');
-$('s1').oninput=e=>{st.y=+e.target.value;if(st.r<st.y+8){st.r=Math.min(95,st.y+8);$('s2').value=st.r}save()};
-$('s2').oninput=e=>{st.r=+e.target.value;if(st.y>st.r-8){st.y=Math.max(10,st.r-8);$('s1').value=st.y}save()};
+$('s1').oninput=e=>{st.y=+e.target.value;if(st.r<st.y+6){st.r=Math.min(98,st.y+6);$('s2').value=st.r}save()};
+$('s2').oninput=e=>{st.r=+e.target.value;if(st.y>st.r-6){st.y=Math.max(10,st.r-6);$('s1').value=st.y}save()};
 $('snd').onchange=e=>{st.snd=e.target.checked;save()};
 $('cal').onclick=()=>{if(!running){$('calmsg').textContent='Mai întâi apăsați „Pornește”.';return}
  $('calmsg').textContent='Ascult… vorbiți normal.';const vals=[];const iv=setInterval(()=>vals.push(smooth),100);
  setTimeout(()=>{clearInterval(iv);vals.sort((a,b)=>a-b);const p=vals[Math.floor(vals.length*.8)]||40;
-  st.y=Math.round(Math.min(85,p+8));st.r=Math.round(Math.min(95,p+20));$('s1').value=st.y;$('s2').value=st.r;$('snd').checked=st.snd!==false;save();$('calmsg').textContent='Gata! Vocea normală e acum pe verde.'},3000)};
+  st.y=Math.round(Math.min(92,p+10));st.r=Math.round(Math.min(98,p+20));$('s1').value=st.y;$('s2').value=st.r;$('snd').checked=st.snd!==false;save();$('calmsg').textContent='Gata! Vocea normală e acum pe verde.'},3000)};
 window.__test={chimes:()=>lastChime,setLevel,st:()=>st,feed:v=>{smooth=v}};
 </script><script>if('serviceWorker' in navigator){navigator.serviceWorker.register('sw.js').catch(()=>{})}</script></body></html>
