@@ -1,6 +1,7 @@
 <!doctype html><html lang="ro"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Petru Volumetru</title>
+<link rel="manifest" href="manifest.json"><link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="icon-192.png"><meta name="theme-color" content="#FDFBF2"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Petru Volumetru">
 <style>
 *{box-sizing:border-box}
 html,body{margin:0;height:100%;background:#FDFBF2;font-family:Inter,system-ui,sans-serif;color:#2b2540;-webkit-tap-highlight-color:transparent}
@@ -58,8 +59,8 @@ input[type=range]{width:100%;accent-color:#7b3fa0;height:32px}
 <div class="panel" id="panel">
  <h2>Setări pentru adult</h2>
  <div class="meter" id="meter"><div class="needle" id="needle"></div></div>
- <div class="row"><label for="s1">De unde începe galbenul</label><input type="range" id="s1" min="10" max="85" value="45"></div>
- <div class="row"><label for="s2">De unde începe roșul</label><input type="range" id="s2" min="20" max="95" value="68"></div>
+ <div class="row"><label for="s1">De unde începe galbenul</label><input type="range" id="s1" min="10" max="85" value="70"></div>
+ <div class="row"><label for="s2">De unde începe roșul</label><input type="range" id="s2" min="20" max="95" value="82"></div>
  <div class="row" style="flex-direction:row;align-items:center;gap:12px"><input type="checkbox" id="snd" style="width:26px;height:26px;accent-color:#7b3fa0"><label for="snd">Sunet blând când vocea ajunge sau rămâne pe verde</label></div>
  <button class="btn l" id="cal">Ascultă vocea normală (3 secunde)</button>
  <div class="small" id="calmsg">Vorbiți pe tonul obișnuit în timp ce ascultă. Galbenul și roșul se potrivesc singure.</div>
@@ -68,7 +69,7 @@ input[type=range]{width:100%;accent-color:#7b3fa0;height:32px}
 <script>
 const $=id=>document.getElementById(id);
 const LABELS=['Perfect!','Puțin mai încet','Prea tare'],COL=['#1f8a5a','#a87a00','#c23440'];
-let st={y:45,r:68,snd:true};try{const s=JSON.parse(localStorage.getItem('semafor')||'null');if(s&&s.y&&s.r){st=Object.assign(st,s)}}catch(e){}
+let st={y:70,r:82,snd:true,v:2};try{const s=JSON.parse(localStorage.getItem('semafor')||'null');if(s&&s.v===2&&s.y&&s.r){st=Object.assign(st,s)}else if(s&&typeof s.snd==='boolean'){st.snd=s.snd}}catch(e){}
 $('s1').value=st.y;$('s2').value=st.r;$('snd').checked=st.snd!==false;
 const save=()=>{try{localStorage.setItem('semafor',JSON.stringify(st))}catch(e){}};
 let pending=0,AC=null,mute=0,lastChime=-1e9,greenSince=0;
@@ -109,4 +110,4 @@ $('cal').onclick=()=>{if(!running){$('calmsg').textContent='Mai întâi apăsaț
  setTimeout(()=>{clearInterval(iv);vals.sort((a,b)=>a-b);const p=vals[Math.floor(vals.length*.8)]||40;
   st.y=Math.round(Math.min(85,p+8));st.r=Math.round(Math.min(95,p+20));$('s1').value=st.y;$('s2').value=st.r;$('snd').checked=st.snd!==false;save();$('calmsg').textContent='Gata! Vocea normală e acum pe verde.'},3000)};
 window.__test={chimes:()=>lastChime,setLevel,st:()=>st,feed:v=>{smooth=v}};
-</script></body></html>
+</script><script>if('serviceWorker' in navigator){navigator.serviceWorker.register('sw.js').catch(()=>{})}</script></body></html>
