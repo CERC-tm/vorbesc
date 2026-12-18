@@ -1,5 +1,5 @@
 // Păstrează aplicația în telefon ca să meargă și fără internet.
-const CACHE = 'comunicare-v5';
+const CACHE = 'comunicare-v6';
 const SHELL = ['./', './index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png', './apple-touch-icon.png'];
 self.addEventListener('install', e => { e.waitUntil(caches.open(CACHE).then(c => c.addAll(SHELL))); self.skipWaiting(); });
 self.addEventListener('activate', e => {
@@ -16,10 +16,11 @@ self.addEventListener('fetch', e => {
     }));
     return;
   }
-  if (url.hostname === 'images.pexels.com') {             // pozele reale: păstrate după prima afișare, merg și fără internet
+  if (url.hostname === 'images.pexels.com' && req.mode === 'no-cors') {   // pozele reale afișate: păstrate în telefon, merg și fără internet
     e.respondWith(caches.open('poze').then(async c => {
       const hit = await c.match(req); if (hit) return hit;
-      const r = await fetch(req); if (r.ok || r.type === 'opaque') c.put(req, r.clone()); return r;
+      try { const r = await fetch(req.url, {mode: 'cors', credentials: 'omit'}); if (r.ok) c.put(req.url, r.clone()); return r; }
+      catch (err) { return fetch(req); }
     }));
     return;
   }

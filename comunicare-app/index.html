@@ -195,7 +195,9 @@ const SEED = [
  {id:'c_jucarii', name:'Jucării', emoji:'🧸', type:'obiect', cards:[
   ['minge','⚽'],['mașinuță','🚗'],['baloane de săpun','🫧'],['puzzle','🧩'],['carte','📖'],['cuburi','🧱'],['ursuleț','🧸'],['tren','🚂'],['balon','🎈'],['tobă','🥁']]},
  {id:'c_locuri', name:'Locuri și activități', emoji:'🌳', type:'obiect', cards:[
-  ['afară','🌳'],['parc','🛝'],['baie','🛁'],['pat','🛏️'],['toaletă','🚽'],['televizor','📺'],['tabletă','📱'],['muzică','🎵'],['desen','🎨'],['mașină','🚙'],['săpun','🧼'],['pantofi','👟'],['haine','👕']]},
+  ['afară','🌳'],['parc','🛝'],['baie','🛁'],['pat','🛏️'],['toaletă','🚽'],['televizor','📺'],['tabletă','📱'],['muzică','🎵'],['desen','🎨'],['mașină','🚙'],['săpun','🧼']]},
+ {id:'c_haine', name:'Haine', emoji:'👕', type:'obiect', cards:[
+  ['tricou','👕'],['pantaloni','👖'],['rochie','👗'],['pulover','🧶'],['geacă','🧥'],['căciulă','🧢'],['șosete','🧦'],['pantofi','👞']]},
  {id:'c_oameni', name:'Oameni', emoji:'👪', type:'subiect', cards:[
   ['mama','👩'],['tata','👨'],['bunica','👵'],['bunicul','👴'],['fratele','👦'],['sora','👧'],['bebe','👶']]},
  {id:'c_actiuni', name:'Acțiuni', emoji:'🏃', type:'actiune', cards:[
@@ -221,9 +223,33 @@ const SEED = [
   ['pune','📥','pun,pui,pune,punem,puneți,pun'],
   ['face','🛠️','fac,faci,face,facem,faceți,fac'],
   ['are','🤲','am,ai,are,avem,aveți,au'],
-  ['este','🟰','sunt,ești,este,suntem,sunteți,sunt'],
+  ['este','','sunt,ești,este,suntem,sunteți,sunt'],
   ['vine','👋','vin,vii,vine,venim,veniți,vin'],
-  ['se îmbracă','👕','mă îmbrac,te îmbraci,se îmbracă,ne îmbrăcăm,vă îmbrăcați,se îmbracă']]},
+  ['se îmbracă','👕','mă îmbrac,te îmbraci,se îmbracă,ne îmbrăcăm,vă îmbrăcați,se îmbracă'],
+  ['se spală pe dinți','🪥','mă spăl pe dinți,te speli pe dinți,se spală pe dinți,ne spălăm pe dinți,vă spălați pe dinți,se spală pe dinți'],
+  ['se piaptănă','💇','mă pieptăn,te pieptăni,se piaptănă,ne pieptănăm,vă pieptănați,se piaptănă'],
+  ['face baie','🛁','fac baie,faci baie,face baie,facem baie,faceți baie,fac baie'],
+  ['se încalță','👟','mă încalț,te încalți,se încalță,ne încălțăm,vă încălțați,se încalță'],
+  ['se dezbracă','👚','mă dezbrac,te dezbraci,se dezbracă,ne dezbrăcăm,vă dezbrăcați,se dezbracă'],
+  ['colorează','🌈','colorez,colorezi,colorează,colorăm,colorați,colorează'],
+  ['pictează','🖌️','pictez,pictezi,pictează,pictăm,pictați,pictează'],
+  ['se dă în leagăn','🎠','mă dau în leagăn,te dai în leagăn,se dă în leagăn,ne dăm în leagăn,vă dați în leagăn,se dau în leagăn'],
+  ['se dă pe tobogan','🛝','mă dau pe tobogan,te dai pe tobogan,se dă pe tobogan,ne dăm pe tobogan,vă dați pe tobogan,se dau pe tobogan'],
+  ['înoată','🏊','înot,înoți,înoată,înotăm,înotați,înoată'],
+  ['merge pe bicicletă','🚲','merg pe bicicletă,mergi pe bicicletă,merge pe bicicletă,mergem pe bicicletă,mergeți pe bicicletă,merg pe bicicletă'],
+  ['taie','✂️','tai,tai,taie,tăiem,tăiați,taie'],
+  ['lipește','🧴','lipesc,lipești,lipește,lipim,lipiți,lipesc'],
+  ['toarnă','🫗','torn,torni,toarnă,turnăm,turnați,toarnă'],
+  ['amestecă','🥄','amestec,amesteci,amestecă,amestecăm,amestecați,amestecă'],
+  ['bate din palme','👏','bat din palme,bați din palme,bate din palme,batem din palme,bateți din palme,bat din palme'],
+  ['dă','🎁','dau,dai,dă,dăm,dați,dau'],
+  ['râde','😂','râd,râzi,râde,râdem,râdeți,râd'],
+  ['plânge','😭','plâng,plângi,plânge,plângem,plângeți,plâng'],
+  ['se uită','🔍','mă uit,te uiți,se uită,ne uităm,vă uitați,se uită'],
+  ['îmbrățișează','🤗','îmbrățișez,îmbrățișezi,îmbrățișează,îmbrățișăm,îmbrățișați,îmbrățișează'],
+  ['pupă','😘','pup,pupi,pupă,pupăm,pupați,pupă'],
+  ['așteaptă','⏳','aștept,aștepți,așteaptă,așteptăm,așteptați,așteaptă'],
+  ['se odihnește','🛋️','mă odihnesc,te odihnești,se odihnește,ne odihnim,vă odihniți,se odihnesc']]},
  {id:'c_pronume', name:'Pronume', emoji:'🙋', type:'subiect', cards:[
   ['eu','🙋','','eu'],['tu','👉','','tu'],['el','👦','','el'],['ea','👧','','el'],['noi','🫂','','noi'],['voi','👐','','voi'],['ei','👥','','ei'],['ele','👭','','ei']]},
  {id:'c_culori', name:'Culori', emoji:'🎨', type:'descriere', cards:[
@@ -248,13 +274,24 @@ const POZE = {'apă':10965842,'lapte':12984540,'suc':6412586,'pâine':8599600,'m
  'struguri':8789775,'căpșuni':1350964,'ou':6332991,'brânză':4187779,'paste':8697516,'supă':7656556,'pizza':5848276,'înghețată':38987559,
  'minge':27467753,'mașinuță':10215981,'baloane de săpun':32141249,'puzzle':8385736,'carte':4887082,'ursuleț':10581600,
  'afară':39863271,'baie':5502247,'pat':40490032,'toaletă':7545637,'tabletă':8533360,'muzică':7772548,'desen':8014295,
- 'mașină':4935644,'săpun':6690197,'pantofi':8079829,'haine':8532616};
+ 'mașină':4935644,'săpun':6690197,'tricou':8532616,'pantaloni':6764143,'rochie':18984601,'pulover':45982,'geacă':13094233,'căciulă':11630886,
+ 'șosete':8187643,'pantofi':39256094,
+ 'covrig':6697292,'cuburi':34817526,'tren':14739169,'balon':4046701,'tobă':6692929,'parc':133458,'televizor':6782368};
 const POZE_INTREG = ['puzzle'];
+/* Poze reale pentru acțiuni (copii care fac acțiunea). Cele fără poză potrivită rămân cu desen. */
+const POZE_ACTIUNI = {'mănâncă':5083238,'bea':5693041,'se joacă':5215553,'doarme':3976431,'aleargă':10157895,'sare':8142252,
+ 'vede':3806763,'citește':5893844,'desenează':3662630,'cântă':236149,'aruncă':5240424,'construiește':12956020,'spală':4474053,
+ 'deschide':4473274,'pune':6692951,'vine':8576002,
+ 'se spală pe dinți':4185330,'face baie':5424148,'se încalță':8055731,'se dezbracă':8971685,'colorează':7168901,'pictează':8466792,'se dă în leagăn':8535648,'se dă pe tobogan':8522693,'înoată':346779,'merge pe bicicletă':38995285,'taie':4090001,'lipește':7606199,'toarnă':8054793,'amestecă':5446787,'bate din palme':5859260,'dă':34878773,'râde':2965017,'plânge':3905727,'se uită':8083825,'îmbrățișează':8613058,'pupă':5119805,'așteaptă':36292811,'se odihnește':6617544,
+ 'merge':13627298,'ascultă':17223189,'miroase':11286068,'închide':8762986,'ia':7301359,'face':39722405,'are':15210651,'se îmbracă':4545966,'se piaptănă':6201963};
+/* Poze reale și pentru oameni, pronume, culori, forme, mărimi, descrieri, gusturi, emoții și răspunsuri. */
+const POZE_ALTE = {'mama':8429928,'tata':4609047,'bunica':6248445,'bunicul':7983622,'fratele':3905795,'sora':5743767,'bebe':13247631,'eu':4384676,'tu':8669762,'el':16991485,'ea':33769368,'noi':2883380,'voi':6261888,'ei':18222052,'ele':5278802,'roșu':6920190,'albastru':26195107,'galben':10533140,'verde':7052105,'portocaliu':18155106,'mov':6404218,'maro':6757557,'negru':11429040,'alb':7233310,'roz':6606075,'cerc':12745053,'pătrat':1340377,'triunghi':1340397,'stea':6571302,'inimă':7679761,'mare':5719233,'mic':40490017,'lung':30021479,'scurt':8386693,'cald':905485,'rece':12987267,'moale':3755585,'tare':11691199,'ud':1231251,'uscat':4210376,'repede':8922550,'încet':35333031,'curat':5240607,'murdar':5859234,'frumos':30734753,'dulce':15940385,'acru':15554371,'sărat':6690851,'amar':24783440,'miroase bine':38958668,'miroase urât':7743434,'fericit':10787961,'trist':4687230,'supărat':783941,'obosit':7966259,'speriat':4681361,'surprins':9766612,'da':8421909,'nu':12585870,'gata':8421913,'pauză':8342192,'salut':8421994,'mulțumesc':7880789,'te rog':13718844,'mă doare':8798943};
+const CAT_ALTE = ['c_oameni','c_pronume','c_culori','c_forme','c_marimi','c_caract','c_gusturi','c_emotii','c_social'];
 function pozaPentru(catId, label){
-  const id = ['c_mancare','c_jucarii','c_locuri'].includes(catId) && POZE[label]; if (!id) return '';
+  const id = catId==='c_actiuni' ? POZE_ACTIUNI[label] : CAT_ALTE.includes(catId) ? POZE_ALTE[label] : (['c_mancare','c_jucarii','c_locuri','c_haine'].includes(catId) && POZE[label]); if (!id) return '';
   return `https://images.pexels.com/photos/${id}/pexels-photo-${id}.jpeg?auto=compress&cs=tinysrgb&w=400`+(POZE_INTREG.includes(label)?'':'&h=400&fit=crop');
 }
-const L_NOUNS = ['c_mancare','c_jucarii','c_locuri'];
+const L_NOUNS = ['c_mancare','c_jucarii','c_locuri','c_haine'];
 const L4 = ['c_oameni','c_pronume','c_actiuni',...L_NOUNS,'c_culori','c_forme','c_marimi','c_caract','c_gusturi','c_emotii'];
 const DEFAULT_LEVELS = [
  {n:1,on:true,name:'O imagine',mode:'single',max:1,slots:[],cats:[...L_NOUNS,'c_oameni']},
@@ -299,6 +336,20 @@ async function load(){
   levels = (await getMeta('levels')) || structuredClone(DEFAULT_LEVELS);
   cats = (await getAll('cats')).sort((a,b)=>a.order-b.order);
   cards = await getAll('cards');
+  await adaugaHaine();
+  await adaugaActiuniNoi();
+  // O singură dată: poze și pe cardurile de început care mai aveau desen; „este” rămâne doar cu cuvântul.
+  if (!(await getMeta('poze-reale-3'))) {
+    const schimbate = [];
+    for (const c of cards) {
+      if (c.img || c.imgUrl) continue;
+      const u = pozaPentru(c.catId, c.label);
+      if (u) { c.imgUrl = u; schimbate.push(c); }
+      else if (c.catId==='c_actiuni' && c.label==='este' && c.emoji==='🟰') { c.emoji=''; schimbate.push(c); }
+    }
+    if (schimbate.length) await putMany('cards', schimbate);
+    await setMeta('poze-reale-3', true);
+  }
   // O singură dată, pentru cine avea deja aplicația: pune pozele reale pe cardurile de început care nu au poză proprie.
   if (!(await getMeta('poze-reale-1'))) {
     const schimbate = [];
@@ -306,11 +357,62 @@ async function load(){
     if (schimbate.length) await putMany('cards', schimbate);
     await setMeta('poze-reale-1', true);
   }
+  // O singură dată: pozele pentru acțiuni, pe cardurile de acțiuni care nu au poză proprie.
+  if (!(await getMeta('poze-actiuni-1'))) {
+    const schimbate = [];
+    for (const c of cards) if (c.catId==='c_actiuni' && !c.img && !c.imgUrl) { const u = pozaPentru(c.catId, c.label); if (u) { c.imgUrl = u; schimbate.push(c); } }
+    if (schimbate.length) await putMany('cards', schimbate);
+    await setMeta('poze-actiuni-1', true);
+  }
   // Dacă o poză de început a fost înlocuită între timp cu una mai bună, cardul primește poza nouă.
   const inlocuite = [];
   for (const c of cards) if (!c.img && c.imgUrl && c.imgUrl.startsWith('https://images.pexels.com/')) {
     const u = pozaPentru(c.catId, c.label); if (u && u !== c.imgUrl) { c.imgUrl = u; inlocuite.push(c); } }
   if (inlocuite.length) await putMany('cards', inlocuite);
+}
+/* O singură dată, pentru cine avea deja aplicația: categoria Haine, cu un cuvânt potrivit pentru fiecare poză. */
+async function adaugaHaine(){
+  if (await getMeta('haine-1')) return;
+  const def = SEED.find(c=>c.id==='c_haine');
+  let cat = cats.find(c=>c.id==='c_haine');
+  if (!cat) {
+    const loc = cats.find(c=>c.id==='c_locuri');
+    cat = {id:'c_haine', name:def.name, emoji:def.emoji, type:def.type, order:(loc?loc.order:cats.length)+0.5};
+    cats.push(cat); cats.sort((a,b)=>a.order-b.order); await put('cats', cat);
+  }
+  const schimbate = [];
+  const vechi = cards.find(c=>c.catId==='c_locuri' && c.label==='haine');
+  if (vechi && !vechi.img && !vechi.audio && !vechi.speak && (!vechi.imgUrl || vechi.imgUrl.startsWith('https://images.pexels.com/'))) {
+    vechi.label='tricou'; vechi.emoji='👕'; vechi.catId='c_haine'; vechi.order=0; schimbate.push(vechi);
+  }
+  const pantofi = cards.find(c=>c.catId==='c_locuri' && c.label==='pantofi');
+  if (pantofi) { pantofi.catId='c_haine'; pantofi.emoji = pantofi.emoji==='👟' ? '👞' : pantofi.emoji; pantofi.order=def.cards.length-1; schimbate.push(pantofi); }
+  def.cards.forEach((k,j)=>{
+    if (!cards.some(c=>c.catId==='c_haine' && c.label===k[0])) {
+      const c = {id:uid()+j, catId:'c_haine', label:k[0], emoji:k[1], forms:null, person:null, speak:'', img:null, imgUrl:pozaPentru('c_haine',k[0]), audio:null, hidden:false, order:j};
+      cards.push(c); schimbate.push(c);
+    }
+  });
+  if (schimbate.length) await putMany('cards', schimbate);
+  const lv = await getMeta('levels');
+  if (lv) { let ok=false; for (const L of lv) if (L.cats && L.cats.includes('c_locuri') && !L.cats.includes('c_haine')) { L.cats.splice(L.cats.indexOf('c_locuri')+1,0,'c_haine'); ok=true; } if (ok) { await setMeta('levels', lv); levels = lv; } }
+  await setMeta('haine-1', true);
+}
+/* O singură dată, pentru cine avea deja aplicația: acțiunile noi se adaugă la sfârșitul categoriei Acțiuni. */
+async function adaugaActiuniNoi(){
+  if (await getMeta('actiuni-noi-1')) return;
+  if (!cats.some(c=>c.id==='c_actiuni')) { await setMeta('actiuni-noi-1', true); return; }
+  const def = SEED.find(c=>c.id==='c_actiuni');
+  let ord = Math.max(-1, ...cards.filter(c=>c.catId==='c_actiuni').map(c=>c.order)) + 1;
+  const noi = [];
+  def.cards.forEach((k,j)=>{
+    if (!cards.some(c=>c.catId==='c_actiuni' && c.label===k[0])) {
+      const c = {id:uid()+j, catId:'c_actiuni', label:k[0], emoji:k[1]||'', forms:k[2]?k[2].split(','):null, person:null, speak:'', img:null, imgUrl:pozaPentru('c_actiuni',k[0]), audio:null, hidden:false, order:ord++};
+      cards.push(c); noi.push(c);
+    }
+  });
+  if (noi.length) await putMany('cards', noi);
+  await setMeta('actiuni-noi-1', true);
 }
 const saveSettings = () => setMeta('settings', S);
 const saveLevels = () => setMeta('levels', levels);
@@ -841,9 +943,13 @@ async function salveazaPozele(){
   try {
     const c = await caches.open('poze');
     const urls = [...new Set(cards.map(k=>k.imgUrl).filter(u=>u && u.startsWith('https://images.pexels.com/')))];
+    // pozele care nu mai sunt folosite se șterg din telefon, ca să nu ocupe loc
+    const folosite = new Set(urls);
+    for (const k of await c.keys()) if (!folosite.has(k.url)) await c.delete(k);
     for (const u of urls) {
-      if (await c.match(u)) continue;
-      try { const r = await fetch(u, {mode:'no-cors'}); if (r.ok || r.type === 'opaque') await c.put(u, r); } catch(e) {}
+      const hit = await c.match(u);
+      if (hit && hit.type !== 'opaque') continue;   // copiile vechi „opace” ocupă mult loc: se înlocuiesc
+      try { const r = await fetch(u, {mode:'cors', credentials:'omit'}); if (r.ok) await c.put(u, r); } catch(e) {}
     }
   } catch(e) {}
 }
